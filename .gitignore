@@ -20,6 +20,7 @@ artifacts/**
 # committed (the *.bin/*.vessel rules already refuse the artifacts; this
 # keeps the empty-dir noise out too).
 /data/trained_specialists/
+/data/trained_specialists_routed/
 
 # riir-deploy build/stage trees (generated; the manifest is the source of truth)
 /.deploy/
