@@ -68,7 +68,7 @@ pub fn fnv1a_word(bytes: &[u8], salt: u64) -> u64 {
 
 /// Trim non-alphanumeric ASCII edges (the reflex `token`).
 #[inline]
-fn token(raw: &[u8]) -> &[u8] {
+pub(crate) fn token(raw: &[u8]) -> &[u8] {
     let is_sep = |b: u8| !b.is_ascii_alphanumeric();
     let mut a = 0usize;
     let mut b = raw.len();
@@ -139,6 +139,10 @@ pub type BucketRemap = HashMap<(u64, bool), u32>;
 
 /// The sort+merge+L2 reduction behind [`bag_into`] — ONE law, shared by
 /// the incumbent and the remapped bag builders. Cleared first.
+pub(crate) fn reduce_buckets_pub(scratch: &mut [u32], out: &mut Vec<(u32, f32)>) {
+    reduce_buckets(scratch, out);
+}
+
 fn reduce_buckets(scratch: &mut [u32], out: &mut Vec<(u32, f32)>) {
     out.clear();
     if scratch.is_empty() {
@@ -170,6 +174,17 @@ fn reduce_buckets(scratch: &mut [u32], out: &mut Vec<(u32, f32)>) {
 /// do. Cleared first.
 pub fn bag_into(text: &[u8], out: &mut Vec<(u32, f32)>, scratch: &mut Vec<u32>) {
     events_into(text, scratch);
+    reduce_buckets(scratch, out);
+}
+
+/// The skip-gram channel's bag law (issue 034 T1): the trainer-side twin
+/// of `specialist::BagConvention::SkipGram`'s dispatch. Unigrams +
+/// gap-1 bigrams (the skip-bigram salt — domain-separated from the
+/// incumbent bigram) + gaps 2..=`wtable_channels::SKIP_MAX_GAP` skip
+/// pairs, sorted/merged/L2 by [`reduce_buckets`]. Cleared first;
+/// allocation-free once warm.
+pub fn skip_gram_bag_into(text: &[u8], out: &mut Vec<(u32, f32)>, scratch: &mut Vec<u32>) {
+    crate::wtable_channels::skip_events_into(text, scratch);
     reduce_buckets(scratch, out);
 }
 
@@ -299,9 +314,8 @@ pub fn suite_row(suite: &str, row: &serde_json::Value) -> Option<SuiteRow> {
         // identity clause fired). sst5_syn keeps the int-string spelling
         // (the reflex FixedInt law).
         "emotion_syn" => row.get("label")?.as_i64().and_then(|l| {
-            const EMOTION_SYN_KEYS: [&str; 6] = [
-                "sadness", "joy", "love", "anger", "fear", "surprise",
-            ];
+            const EMOTION_SYN_KEYS: [&str; 6] =
+                ["sadness", "joy", "love", "anger", "fear", "surprise"];
             EMOTION_SYN_KEYS.get(l as usize).map(|k| (*k).to_string())
         })?,
         "sst5_syn" => row.get("label")?.as_i64()?.to_string(),
@@ -450,9 +464,9 @@ pub fn serving_label_universe(suite: &str, labels: &[String]) -> Result<Vec<Stri
     }
     let mut out = Vec::with_capacity(labels.len());
     for (i, l) in labels.iter().enumerate() {
-        let idx: usize = l
-            .parse()
-            .map_err(|_| format!("suite {suite}: label {l:?} is not the int spelling — refusing"))?;
+        let idx: usize = l.parse().map_err(|_| {
+            format!("suite {suite}: label {l:?} is not the int spelling — refusing")
+        })?;
         if idx >= keys.len() {
             return Err(format!(
                 "suite {suite}: label {l:?} is out of the presentation table's range — refusing"
@@ -1527,7 +1541,10 @@ mod tests {
             .map(|e| (e.hash % VOCAB as u64) as u32)
             .collect();
         assert_eq!(buckets, mapped);
-        assert!(sources.iter().any(|e| e.bigram), "bigrams exist in the sample");
+        assert!(
+            sources.iter().any(|e| e.bigram),
+            "bigrams exist in the sample"
+        );
     }
 
     /// An EMPTY remap is the incumbent map — bit-identical bags (the
@@ -1576,8 +1593,14 @@ mod tests {
         let mut bag = Vec::new();
         let mut scratch = Vec::new();
         bag_into_remap(text, &mut bag, &mut scratch, &mut sources, &remap);
-        assert!(bag.iter().any(|&(b, _)| b == fresh), "alpha sits at the fresh bucket");
-        assert!(!bag.iter().any(|&(b, _)| b == alpha_bucket), "old bucket abandoned");
+        assert!(
+            bag.iter().any(|&(b, _)| b == fresh),
+            "alpha sits at the fresh bucket"
+        );
+        assert!(
+            !bag.iter().any(|&(b, _)| b == alpha_bucket),
+            "old bucket abandoned"
+        );
         let sumsq: f32 = bag.iter().map(|(_, w)| w * w).sum();
         assert!((sumsq - 1.0).abs() < 1e-5, "L2 law intact after remap");
     }
@@ -1995,7 +2018,12 @@ mod tests {
         assert_eq!(
             serving_label_universe(
                 "ag_news",
-                &["0".to_string(), "1".to_string(), "2".to_string(), "3".to_string()]
+                &[
+                    "0".to_string(),
+                    "1".to_string(),
+                    "2".to_string(),
+                    "3".to_string()
+                ]
             )
             .unwrap(),
             vec!["world", "sports", "business", "sci_tech"]
@@ -2043,34 +2071,47 @@ mod tests {
     #[test]
     fn serving_translation_refuses_loud_on_every_drift_shape() {
         // Arity drift: a 4-class corpus over a 3-key table.
-        assert!(serving_label_universe(
-            "xnli_en",
-            &["0".to_string(), "1".to_string(), "2".to_string(), "3".to_string()]
-        )
-        .is_err());
+        assert!(
+            serving_label_universe(
+                "xnli_en",
+                &[
+                    "0".to_string(),
+                    "1".to_string(),
+                    "2".to_string(),
+                    "3".to_string()
+                ]
+            )
+            .is_err()
+        );
         // Non-int spelling (already named — the exporter ran twice).
-        assert!(serving_label_universe(
-            "xnli_en",
-            &[
-                "entailment".to_string(),
-                "neutral".to_string(),
-                "contradiction".to_string()
-            ]
-        )
-        .is_err());
+        assert!(
+            serving_label_universe(
+                "xnli_en",
+                &[
+                    "entailment".to_string(),
+                    "neutral".to_string(),
+                    "contradiction".to_string()
+                ]
+            )
+            .is_err()
+        );
         // Out-of-range int.
-        assert!(serving_label_universe(
-            "xnli_en",
-            &["0".to_string(), "1".to_string(), "9".to_string()]
-        )
-        .is_err());
+        assert!(
+            serving_label_universe(
+                "xnli_en",
+                &["0".to_string(), "1".to_string(), "9".to_string()]
+            )
+            .is_err()
+        );
         // Index identity broken: label_universe sorts, so an unsorted raw
         // universe ("2" first) must refuse rather than rename wrongly.
-        assert!(serving_label_universe(
-            "xnli_en",
-            &["2".to_string(), "0".to_string(), "1".to_string()]
-        )
-        .is_err());
+        assert!(
+            serving_label_universe(
+                "xnli_en",
+                &["2".to_string(), "0".to_string(), "1".to_string()]
+            )
+            .is_err()
+        );
     }
 
     // ── Issue 623 T5 riders (Research 464 §2.1 / §3) ──────────────────────

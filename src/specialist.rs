@@ -140,6 +140,18 @@ pub enum BagConvention {
     /// L2-normalized PRESENCE bags — the Issue 579 nbsvm v2 winner (the
     /// per-class ratio scaling is folded into the exported weights).
     Presence,
+    /// L2-normalized SKIP-GRAM bags (issue 034 T1 — the wtable-lm
+    /// channel family): unigrams + gap-1 bigrams (skip-salt, domain-
+    /// separated) + gaps 2..=SKIP_MAX_GAP skip pairs, the count law.
+    /// NO seated winner carries it yet (a candidate convention — the
+    /// twinarm battery adjudicates).
+    SkipGram,
+    /// The skip-gram channel over CONCEPT-cluster events (issue 034
+    /// T1/T2): tokens mapped through a BLAKE3-sealed ConceptTable
+    /// (truncated-SVD nearest neighbor, computed once per suite) before
+    /// the same skip/bigram counting — paraphrase-ish robustness at the
+    /// feature level. Candidate convention; seats nothing alone.
+    SkipGramConcept,
 }
 
 impl BagConvention {
@@ -150,7 +162,30 @@ impl BagConvention {
         match self {
             Self::Count => bag_into(text, out, scratch),
             Self::Presence => presence_bag_into(text, out, scratch),
+            Self::SkipGram => crate::instinct_specialist::skip_gram_bag_into(text, out, scratch),
+            Self::SkipGramConcept => {
+                // The concept mapping rides the scratch's loaded table (the
+                // serve-side seat installs it beside the artifact; the
+                // trainer passes it explicitly). Without a table the
+                // concept channel is the SKIP-GRAM channel with unmapped
+                // tokens — the identity fallback, loud in the seat's boot
+                // line, never silent.
+                match self.concept_table() {
+                    Some(t) => {
+                        crate::wtable_channels::skip_events_into_mapped(text, &t, scratch);
+                    }
+                    None => crate::wtable_channels::skip_events_into(text, scratch),
+                }
+                crate::instinct_specialist::reduce_buckets_pub(scratch, out);
+            }
         }
+    }
+
+    /// The concept table this convention maps tokens through — installed
+    /// per suite by the seat (T2's sealed sidecar, loaded beside the
+    /// artifact). `None` = the identity fallback.
+    fn concept_table(&self) -> Option<std::sync::Arc<crate::wtable_channels::ConceptTable>> {
+        crate::wtable_channels::loaded_concept_table()
     }
 
     /// The record/manifest spelling.
@@ -158,6 +193,8 @@ impl BagConvention {
         match self {
             Self::Count => "count",
             Self::Presence => "presence",
+            Self::SkipGram => "skip_gram",
+            Self::SkipGramConcept => "skip_gram_concept",
         }
     }
 }
@@ -493,6 +530,31 @@ mod tests {
         BagConvention::Presence.bag_into(b"alpha bravo alpha", &mut a, &mut s);
         presence_bag_into(b"alpha bravo alpha", &mut b2, &mut s);
         assert_eq!(a, b2, "Presence dispatches to presence_bag_into");
+        // Issue 034 T1: the widened variants dispatch to the trainer-side
+        // twins (the cross-side mirror law extends to them — a one-sided
+        // change is a contract break).
+        BagConvention::SkipGram.bag_into(b"alpha bravo charlie delta", &mut a, &mut s);
+        crate::instinct_specialist::skip_gram_bag_into(
+            b"alpha bravo charlie delta",
+            &mut b2,
+            &mut s,
+        );
+        assert_eq!(a, b2, "SkipGram dispatches to skip_gram_bag_into");
+        // Issue 034: the candidate conventions' manifest spellings.
+        assert_eq!(BagConvention::SkipGram.name(), "skip_gram");
+        assert_eq!(BagConvention::SkipGramConcept.name(), "skip_gram_concept");
+        // T4's demotion gate: with NO concept table installed,
+        // SkipGramConcept falls back to the skip-gram identity — byte-
+        // identical bags (the channels demoted ⇒ bit-identical law).
+        assert!(crate::wtable_channels::loaded_concept_table().is_none());
+        BagConvention::SkipGram.bag_into(b"alpha bravo charlie delta", &mut a, &mut s);
+        BagConvention::SkipGramConcept.bag_into(b"alpha bravo charlie delta", &mut b2, &mut s);
+        assert_eq!(a, b2, "demoted concept channel != the skip-gram identity");
+        // And the seated conventions are untouched by the widening (the
+        // incumbent byte-identity law): Count still dispatches to the
+        // incumbent bag_into (pinned above), Presence to the incumbent
+        // presence_bag_into (pinned above) — plus the wtable module's own
+        // gate tests.
         // The coupling check: the bridged file passes, any other refuses.
         assert!(check_winner_file("banking77", "banking77_nbsvm_v2.bin").is_ok());
         let err = check_winner_file("banking77", "banking77_winner_v1.bin")

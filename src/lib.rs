@@ -33,19 +33,6 @@ pub mod instinct_nbsvm;
 pub mod instinct_specialist;
 pub mod instinct_specialist_typed;
 pub mod instinct_typed_eq9;
-/// The serve lane's receipt primitives (Plan 043 C0 — the
-/// one-definition law): the build fingerprint + the input/decision
-/// BLAKE3 halves + the manifest fingerprint, ONE home for the serve
-/// binary's receipt surfaces.
-pub mod receipt;
-/// The Runetrace scene-loop composition (Plan 010 — seal-remake Proposal
-/// 005 Phase 4, Research 613): the MODELLESS scene-agent loop over shipped
-/// katgpt-core GOAT primitives — RunetraceDoc in, decision_wire out with
-/// first-class abstention, the loop's own reasoning rendered back as a
-/// Runetrace EntityBlock (self-inspectable + digest-freezable). Opt-in;
-/// the /decide path is byte-identical without it.
-#[cfg(feature = "runetrace_loop")]
-pub mod scene_loop;
 /// The vendored contribution-points wire tier (`ledgerplane` — the
 /// `katplane`/`ragplane` naming law; issue 030's disposition: the
 /// canonical home is the PRIVATE sibling `../riir-ledger`, the wire is
@@ -64,12 +51,19 @@ pub mod ledgerplane;
 /// counts and verifies, never refuses).
 #[cfg(feature = "points_drain")]
 pub mod points_drain;
-/// Issue 031 — the adoption/retention regression gate at the swap seat
-/// (the consumer half of katgpt-rs Plan 633 T2). Opt-in
-/// `adoption_gate`; byte-identical off (G2) — see the module doc for
-/// the laws it never touches (A2 stays load-bearing).
-#[cfg(feature = "adoption_gate")]
-pub mod swap_gate;
+/// The serve lane's receipt primitives (Plan 043 C0 — the
+/// one-definition law): the build fingerprint + the input/decision
+/// BLAKE3 halves + the manifest fingerprint, ONE home for the serve
+/// binary's receipt surfaces.
+pub mod receipt;
+/// The Runetrace scene-loop composition (Plan 010 — seal-remake Proposal
+/// 005 Phase 4, Research 613): the MODELLESS scene-agent loop over shipped
+/// katgpt-core GOAT primitives — RunetraceDoc in, decision_wire out with
+/// first-class abstention, the loop's own reasoning rendered back as a
+/// Runetrace EntityBlock (self-inspectable + digest-freezable). Opt-in;
+/// the /decide path is byte-identical without it.
+#[cfg(feature = "runetrace_loop")]
+pub mod scene_loop;
 /// The shared hosted-serving HTTP edge (plan 009 T1 — the serve-edge
 /// lift): the listener loop, routing, the lane registry + loading
 /// machinery and every refusal shape, parameterized by
@@ -85,6 +79,12 @@ pub mod specialist;
 /// nothing here serves, swaps, or writes state.
 pub mod staleness;
 pub mod stats;
+/// Issue 031 — the adoption/retention regression gate at the swap seat
+/// (the consumer half of katgpt-rs Plan 633 T2). Opt-in
+/// `adoption_gate`; byte-identical off (G2) — see the module doc for
+/// the laws it never touches (A2 stays load-bearing).
+#[cfg(feature = "adoption_gate")]
+pub mod swap_gate;
 /// The round-5 blended teacher (Issue 009 T7 round 5): chance_puct over the
 /// champion evaluator + the trained critic's afterstate values blended at
 /// the search's value seam. weight 0 is the plain teacher, bit-exact.
@@ -104,22 +104,23 @@ pub mod tetris_critic;
 /// substrate (the shared engine; never a fourth one).
 #[cfg(feature = "tetris")]
 pub mod tetris_lane;
+pub mod wtable_channels;
 
 pub use arsenal_ops::{
-    check_epoch_tag, corpus_centroid, fold8, hoard_check, hoard_gate_armed, hoard_gate_armed_for,
     EpochApply, EpochTag, HoardRefusal, HoardReport, InstallOutcome, LaneSlot, LaneState,
-    ReleaseOutcome, ReleaseRefusal, SwapRefusal,
+    ReleaseOutcome, ReleaseRefusal, SwapRefusal, check_epoch_tag, corpus_centroid, fold8,
+    hoard_check, hoard_gate_armed, hoard_gate_armed_for,
 };
 pub use hybrid::{
-    prior_fusion_pick, seat_join, A0Answer, Cascade, FusedPick, HybridDecision, HybridLane,
-    PriorFusion, SeatJoin, SpecialistLane, MAX_TOP_K, NOUL_PAIR,
+    A0Answer, Cascade, FusedPick, HybridDecision, HybridLane, MAX_TOP_K, NOUL_PAIR, PriorFusion,
+    SeatJoin, SpecialistLane, prior_fusion_pick, seat_join,
 };
 pub use receipt::{decision_blake3, fingerprint, input_blake3};
 pub use specialist::Specialist;
 pub use staleness::{
-    compare_pair, PairReport, PairSide, ProbeItem, ProbeSet, SuiteProbe, FIRE_GOLD_DELTA,
+    FIRE_GOLD_DELTA, PairReport, PairSide, ProbeItem, ProbeSet, SuiteProbe, compare_pair,
 };
 pub use stats::{
-    delta_suite, paired_upper_bound, paired_upper_bound_f64, pareto_rank0, select_arm,
-    wilson_bound, wilson_lb, ArmStat, PairedDiff,
+    ArmStat, PairedDiff, delta_suite, paired_upper_bound, paired_upper_bound_f64, pareto_rank0,
+    select_arm, wilson_bound, wilson_lb,
 };

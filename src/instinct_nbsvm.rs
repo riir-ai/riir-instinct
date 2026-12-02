@@ -41,8 +41,8 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use crate::instinct_specialist::{
-    argmax_lowest_tie, events_into, lr_at, read_split_envelope, suite_row, Specialist, SuiteRow,
-    VOCAB,
+    Specialist, SuiteRow, VOCAB, argmax_lowest_tie, events_into, lr_at, read_split_envelope,
+    suite_row,
 };
 
 /// Ratio smoothing — the probe-validated add-one (α = 1.0), deliberately
@@ -112,6 +112,28 @@ pub fn presence_bag_into(
     scratch: &mut Vec<u32>,
 ) {
     events_into(text, scratch);
+    out.clear();
+    scratch.sort_unstable();
+    scratch.dedup();
+    let v = if norm && !scratch.is_empty() {
+        1.0 / (scratch.len() as f32).sqrt()
+    } else {
+        1.0
+    };
+    out.extend(scratch.iter().map(|&b| (b, v)));
+}
+
+/// The skip-gram channel's presence law (issue 034 T1): the trainer-side
+/// twin of `specialist::BagConvention::SkipGram`'s presence dispatch —
+/// the skip walk's events, duplicates COLLAPSED, `1/√nnz` with `norm`.
+/// Cleared first; `scratch` reused.
+pub fn skip_gram_presence_bag_into(
+    text: &[u8],
+    norm: bool,
+    out: &mut Vec<(u32, f32)>,
+    scratch: &mut Vec<u32>,
+) {
+    crate::wtable_channels::skip_events_into(text, scratch);
     out.clear();
     scratch.sort_unstable();
     scratch.dedup();
@@ -862,6 +884,26 @@ mod tests {
         assert!((d.ub95 - (Z95 * se)).abs() < 1e-12);
         assert!(paired_lb95(&a[..1], &b).is_none());
         assert!(paired_lb95(&[], &[]).is_none());
+    }
+
+    /// Issue 034 T1: the skip-gram presence twin mirrors the consumer
+    /// dispatch (the cross-side law extends to the skip channel).
+    #[test]
+    fn skip_gram_presence_bag_is_sorted_unique_and_normed() {
+        let mut out = Vec::new();
+        let mut s = Vec::new();
+        skip_gram_presence_bag_into(b"alpha bravo alpha charlie", true, &mut out, &mut s);
+        assert!(!out.is_empty());
+        assert!(out.windows(2).all(|w| w[0].0 < w[1].0), "sorted by bucket");
+        for w in out.windows(2) {
+            assert_ne!(w[0].0, w[1].0, "unique");
+        }
+        let inv = 1.0 / (out.len() as f32).sqrt();
+        assert!(out.iter().all(|(_, v)| (*v - inv).abs() < 1e-7));
+        let norm: f32 = out.iter().map(|(_, v)| v * v).sum();
+        assert!((norm - 1.0).abs() < 1e-5, "unit length");
+        skip_gram_presence_bag_into(b"!!! ...", true, &mut out, &mut s);
+        assert!(out.is_empty(), "pure punctuation carries no events");
     }
 
     #[test]
