@@ -1,6 +1,6 @@
 # Issue 034: wtable-lm channel taxonomy — widen the twinarm bag law (skip-gram + concept-geometry BagConvention variants), winner-law gated PoC
-**Status:** open — fusion idea from katgpt-rs Research 702 (wtable-lm distill); PoC-sized; the standing referee adjudicates.
-**Claimed:** zed-855fbbbd@amo, 1796209356, expires 2026-12-02T19:00:00+00:00
+**Status:** CLOSED-NEGATIVE-MIXED 2026-12-02 — the PoC ran end-to-end (T1/T4 landed, T2 dropped per rule, T3/T5 ran: banking77 +7.41pp PROMOTED-REPORT-ONLY, emotion/sst5/massive_intent_en demoted beyond δ; the incumbents keep their seats). The falsifier fired exactly as pre-registered; the re-open shape is a per-suite candidate law (NOT this issue).
+**Lease closed:** zed-855fbbbd@amo, 1796209356, was expires 2026-12-02T19:00:00+00:00 — folded 2026-12-02T11:2xZ: T1/T4 landed `f1afbbc`, T3/T5 ran `1eea542` (falsifier FIRED, mixed verdict — incumbents keep seats, banking77 +7.41pp promote REPORTED seats nothing), T2 dropped per its own rule (skip-gram-only). ALL tasks closed; the issue is the record.
 
 **Source:** Kim, "A Language Model Architecture Whose Initial Weights an LLM Can Write as Code" (preprints.org 202611.3172, 2026-11-30, MIT code @ `970a1fcc`). Distilled record: `../katgpt-rs/.research/702_wtable_lm_Corpus_Compiler_WSP.md`.
 
