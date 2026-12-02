@@ -38,10 +38,10 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::instinct_specialist::{
-    bag_into, read_train_envelope, stratified_holdout, train_core, ArmAConfig, ArmARun, Specialist,
-    SuiteRow, Targets, TeacherDump,
+    ArmAConfig, ArmARun, Specialist, SuiteRow, Targets, TeacherDump, bag_into, read_train_envelope,
+    stratified_holdout, train_core,
 };
-use crate::instinct_specialist_typed::{choice_keys, py_str, typed_row, TypedKind, TypedRow};
+use crate::instinct_specialist_typed::{TypedKind, TypedRow, choice_keys, py_str, typed_row};
 
 /// The qualified row's gold share of the 7:3 teacher:gold blend (the
 /// issue's "teacher soft targets blended 7:3 with hard gold").
@@ -456,6 +456,7 @@ pub fn train_choice_eq9(
         },
         None,
         None,
+        None,
     )
 }
 
@@ -822,7 +823,7 @@ pub fn paired_holdout(strata: &[String], budget: usize) -> (Vec<usize>, Vec<usiz
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::instinct_specialist::{train_arm_a, ArmAConfig};
+    use crate::instinct_specialist::{ArmAConfig, train_arm_a};
 
     fn demo_rows() -> Vec<SuiteRow> {
         (0..4)
@@ -874,6 +875,7 @@ mod tests {
             },
             None,
             None,
+            None,
         )
         .expect("row-mix run trains");
         let via_gold = train_core(
@@ -883,6 +885,7 @@ mod tests {
             &[],
             &cfg,
             Targets::Gold(gold),
+            None,
             None,
             None,
         )
@@ -937,6 +940,7 @@ mod tests {
             },
             None,
             None,
+            None,
         )
         .expect("qualified run trains");
         let pure_gold = train_core(
@@ -946,6 +950,7 @@ mod tests {
             &[],
             &cfg,
             Targets::Gold(gold),
+            None,
             None,
             None,
         )

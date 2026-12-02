@@ -828,7 +828,7 @@ pub fn train_arm_a(
     holdout_idx: &[usize],
     cfg: &ArmAConfig,
 ) -> Result<ArmARun, String> {
-    arm_a_core(rows, labels, train_idx, holdout_idx, cfg, None, None)
+    arm_a_core(rows, labels, train_idx, holdout_idx, cfg, None, None, None)
 }
 
 /// [`train_arm_a`] over the census's REMAPPED feature map — the issue-028
@@ -843,7 +843,16 @@ pub fn train_arm_a_remap(
     cfg: &ArmAConfig,
     remap: &BucketRemap,
 ) -> Result<ArmARun, String> {
-    arm_a_core(rows, labels, train_idx, holdout_idx, cfg, Some(remap), None)
+    arm_a_core(
+        rows,
+        labels,
+        train_idx,
+        holdout_idx,
+        cfg,
+        Some(remap),
+        None,
+        None,
+    )
 }
 
 /// [`train_arm_a`] warm-started from an existing `Specialist` — the
@@ -859,7 +868,16 @@ pub fn train_arm_a_warm(
     cfg: &ArmAConfig,
     init: &Specialist,
 ) -> Result<ArmARun, String> {
-    arm_a_core(rows, labels, train_idx, holdout_idx, cfg, None, Some(init))
+    arm_a_core(
+        rows,
+        labels,
+        train_idx,
+        holdout_idx,
+        cfg,
+        None,
+        Some(init),
+        None,
+    )
 }
 
 /// The Arm-A prelude (gold targets) + [`train_core`], shared by every
@@ -873,6 +891,7 @@ fn arm_a_core(
     cfg: &ArmAConfig,
     remap: Option<&BucketRemap>,
     init: Option<&Specialist>,
+    conv: Option<crate::specialist::BagConvention>,
 ) -> Result<ArmARun, String> {
     let mut class_of: HashMap<&str, usize> = HashMap::with_capacity(labels.len());
     for (i, l) in labels.iter().enumerate() {
@@ -895,6 +914,7 @@ fn arm_a_core(
         Targets::Gold(gold),
         remap,
         init,
+        conv,
     )
 }
 
@@ -970,6 +990,7 @@ pub(crate) fn train_core(
     targets: Targets<'_>,
     remap: Option<&BucketRemap>,
     init: Option<&Specialist>,
+    conv: Option<crate::specialist::BagConvention>,
 ) -> Result<ArmARun, String> {
     if !(0.0..=1.0).contains(&cfg.brier_lambda) {
         return Err(format!(
@@ -990,14 +1011,23 @@ pub(crate) fn train_core(
     let mut skipped_empty = 0usize;
     for &i in train_idx {
         let mut bag = Vec::new();
-        match remap {
-            None => bag_into(rows[i].text.as_bytes(), &mut bag, &mut scratch),
-            Some(m) => bag_into_remap(
+        match (remap, conv) {
+            (None, None) => bag_into(rows[i].text.as_bytes(), &mut bag, &mut scratch),
+            (None, Some(crate::specialist::BagConvention::SkipGram)) => {
+                skip_gram_bag_into(rows[i].text.as_bytes(), &mut bag, &mut scratch)
+            }
+            (None, Some(other)) => panic!(
+                "train_core: conv override {other:?} unsupported (candidates: SkipGram;                  remap covers the oracle arm; Count/Presence are the incumbent path)"
+            ),
+            (Some(m), None) => bag_into_remap(
                 rows[i].text.as_bytes(),
                 &mut bag,
                 &mut scratch,
                 &mut scratch_src,
                 m,
+            ),
+            (Some(_), Some(_)) => panic!(
+                "train_core: remap and conv are mutually exclusive (the G0 oracle vs the 034 candidate)"
             ),
         }
         if bag.is_empty() {
@@ -1380,6 +1410,7 @@ pub fn train_arm_b(
             gold,
             mix: cfg.gold_mix,
         },
+        None,
         None,
         None,
     )
