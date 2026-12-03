@@ -291,3 +291,9 @@ Removed `instinct_probe_repair`, `probe_census`, `probe_repair` feature; trainer
 
 Declined, no gain proven: served lane is receipts-only (riir-rethink Issue 047) so a floor enforces against nothing, and sst5 escalation value is positive (+0.254 +-0.147, precision 0.333).
 Re-open (new issue): outcome join on the served lane AND a suite's value per escalation non-positive at 95% CI.
+
+## 2026-12-02 — Issue 034 CLOSED-NEGATIVE-MIXED + removed: the wtable-lm channel-taxonomy PoC (skip-gram + concept-geometry bag conventions)
+
+The PoC ran end-to-end under its pre-registered falsifier and the falsifier FIRED exactly as stated: the skip-gram channel helped banking77 materially (+7.41pp, LB95 +0.0598) but DEMOTED emotion/sst5/massive_intent_en beyond δ — the incumbents keep their seats everywhere (a partial-scope promote REPORTS and seats nothing). T1/T4 `f1afbbc` (the `SkipGram`/`SkipGramConcept` conventions behind the existing `BagConvention` dispatch + the demotion gate + trainer twins), T2 dropped per its own rule (concept channel = a data-prep defer — the CTBL1 codec + seat seam landed, the SVD corpus pass didn't budget), T3/T5 `1eea542` (the twinarm battery, one frozen read per suite), closure `c2baf67`. Provenance: katgpt-rs Research 702 (status updated `982eed9c6`).
+Re-open shape: a banking77-only skip-gram candidate needs its OWN winner-law battery (a per-suite candidate law — a new issue, never this one); the concept channel re-enters only with its SVD data-prep lane budgeted.
+Full text: `git log --follow -- .issues/034_wtable_channel_taxonomy_bag_upgrade.md`.
