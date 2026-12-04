@@ -831,6 +831,27 @@ pub fn train_arm_a(
     arm_a_core(rows, labels, train_idx, holdout_idx, cfg, None, None, None)
 }
 
+/// [`train_arm_a`] under a candidate `BagConvention` (issue 034 T3): the
+/// same trainer/schedule/split, ONLY the bag channel changes. The battery
+/// lane's entry — Count/Presence are the incumbent path (pass
+/// [`train_arm_a`]); SkipGram is the 034 candidate; SkipGramConcept needs
+/// the concept table (the T2 compile) and refuses here.
+pub fn train_arm_a_conv(
+    rows: &[SuiteRow],
+    labels: &[String],
+    train_idx: &[usize],
+    holdout_idx: &[usize],
+    cfg: &ArmAConfig,
+    conv: crate::specialist::BagConvention,
+) -> Result<ArmARun, String> {
+    if conv != crate::specialist::BagConvention::SkipGram {
+        return Err(format!(
+            "train_arm_a_conv: convention {conv:?} unsupported (the battery candidate is SkipGram; Count/Presence are the incumbent path; SkipGramConcept needs the T2 concept table)"
+        ));
+    }
+    arm_a_core(rows, labels, train_idx, holdout_idx, cfg, None, None, Some(conv))
+}
+
 /// [`train_arm_a`] over the census's REMAPPED feature map — the issue-028
 /// G0 un-collided oracle arm. Same trainer, same schedule, same split law;
 /// ONLY the flagged members' buckets move. Diagnostic — never a serving
