@@ -87,3 +87,16 @@ byte-identity pinned at the wire) and the real-store arena cell
 — the real regression pair caught: specialist 0.375 vs the served modelless
 tier 0.000 on the same 32-case window, gate refused, both orderings agree).
 Runs behind `--features adoption_gate`; disarmed builds are byte-identical.
+
+## Citation
+
+If you use riir-instinct in your work, cite it:
+
+```bibtex
+@misc{riir-instinct-2026,
+    author={RIIR AI},
+    title={{riir-instinct}},
+    year={2026},
+    howpublished={\url{https://github.com/riir-ai/riir-instinct}},
+}
+```
