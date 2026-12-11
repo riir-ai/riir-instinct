@@ -40,9 +40,11 @@
 // = Φ⁻¹(1 − 0.05/14) = 2.694_8 (NOT the one-sided 2.451) — conservative,
 // and pinned by `z_bonf_is_bonferroni_over_two_sided_z95` below.
 use riir_instinct::instinct_nbsvm::{
-    NbsvmConfig, NbsvmRun, PairedDiff, load_suite_split, paired_lb95, train_nbsvm,
+    NbsvmConfig, NbsvmRun, load_suite_split, paired_lb95, train_nbsvm,
 };
-use riir_instinct::instinct_specialist::{ArmAConfig, SuiteRow, stratified_holdout, train_arm_a_conv};
+use riir_instinct::instinct_specialist::{
+    ArmAConfig, SuiteRow, stratified_holdout, train_arm_a_conv,
+};
 use riir_instinct::specialist::BagConvention;
 
 use std::path::PathBuf;
@@ -70,7 +72,9 @@ fn main() {
         .unwrap_or_else(|| PathBuf::from("../riir-reflex/.raw/datasets"));
     let suite = "banking77";
 
-    eprintln!("battery035[{suite}]: incumbent = presence-nbsvm (re-trained), candidate = Arm-A SkipGram");
+    eprintln!(
+        "battery035[{suite}]: incumbent = presence-nbsvm (re-trained), candidate = Arm-A SkipGram"
+    );
     eprintln!(
         "battery035: bar = lb_bonf(mean − z(1−0.05/{K_ELECTION})·se) > 0 with z = {Z_BONF:.4}, δ = max(1.0pp, 2.5·SE)"
     );
@@ -140,8 +144,10 @@ fn main() {
     let se = diff.se;
     let delta = (0.01f64).max(2.5 * se);
     let lb_bonf = diff.mean - Z_BONF * se;
-    let candidate_acc = candidate_ok.iter().filter(|ok| **ok).count() as f64 / candidate_ok.len() as f64;
-    let incumbent_acc = incumbent_ok.iter().filter(|ok| **ok).count() as f64 / incumbent_ok.len() as f64;
+    let candidate_acc =
+        candidate_ok.iter().filter(|ok| **ok).count() as f64 / candidate_ok.len() as f64;
+    let incumbent_acc =
+        incumbent_ok.iter().filter(|ok| **ok).count() as f64 / incumbent_ok.len() as f64;
 
     eprintln!(
         "battery035[{suite}]: incumbent {incumbent_acc:.4} vs candidate {candidate_acc:.4} | n = {}",
@@ -247,7 +253,7 @@ impl BagScorer for riir_instinct::instinct_specialist::Specialist {
 /// `cargo run` does NOT execute tests — the gate runs them first).
 #[cfg(test)]
 mod tests {
-    use riir_instinct::instinct_nbsvm::{paired_lb95, Z95};
+    use riir_instinct::instinct_nbsvm::{Z95, paired_lb95};
 
     #[test]
     fn paired_lb95_known_values() {
@@ -273,7 +279,10 @@ mod tests {
         // computation of Φ⁻¹ at the two family points):
         const Z95_REF: f64 = 1.959_963_984_540_054; // Φ⁻¹(1 − 0.025)
         const Z_BONF_REF: f64 = 2.694_795_757_509_066; // Φ⁻¹(1 − 0.05/14)
-        assert!((Z95 - Z95_REF).abs() < 1e-9, "Z95 convention drifted: {Z95}");
+        assert!(
+            (Z95 - Z95_REF).abs() < 1e-9,
+            "Z95 convention drifted: {Z95}"
+        );
         assert!(
             (super::Z_BONF - Z_BONF_REF).abs() < 1e-9,
             "Z_BONF is not Φ⁻¹(1 − 0.05/14): {}",

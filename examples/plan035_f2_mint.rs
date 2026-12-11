@@ -43,7 +43,7 @@ fn main() {
     // The trial's trainer + split (bit-identical to the F1 battery: same
     // rows, same label universe, same stratified holdout law).
     let train_rows: Vec<SuiteRow> = load_suite_split(&datasets, suite, "train").expect("train");
-    let test_rows: Vec<SuiteRow> = load_suite_split(&datasets, suite, "test").expect("test");
+    let _test_rows: Vec<SuiteRow> = load_suite_split(&datasets, suite, "test").expect("test");
     let mut labels: Vec<String> = Vec::new();
     for r in &train_rows {
         if !labels.contains(&r.label) {
