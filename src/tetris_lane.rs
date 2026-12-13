@@ -47,17 +47,17 @@
 //! WIRE-MUST-WIDEN stands.
 
 use katgpt_core::chance_puct::{ChanceGame, ChancePuct, ChancePuctConfig, RootStat};
-use katgpt_tetris::lookahead::{apply, garbage_board, Bag, LINES_SCORE};
-use katgpt_tetris::rulebook::{decide, Genome, Leaf, Mode, View};
+use katgpt_tetris::lookahead::{Bag, LINES_SCORE, apply, garbage_board};
+use katgpt_tetris::rulebook::{Genome, Leaf, Mode, View, decide};
 use katgpt_tetris::sim::{
-    landing_options_with, outcome_features, render_spot_sentence, Board, DropRule, Piece, Placement,
+    Board, DropRule, Piece, Placement, landing_options_with, outcome_features, render_spot_sentence,
 };
 use riir_reflex::game_heads::GameHeads;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
-use crate::tetris_critic::{raw_opt, RawOpt, TrainedMlp};
+use crate::tetris_critic::{RawOpt, TrainedMlp, raw_opt};
 
 /// The rulebook-champion genome the whole lane measures against (Bench 892).
 pub const CHAMPION_ID: &str = "68cae9d382014662";
@@ -457,11 +457,7 @@ impl<'m> TeacherBlend<'m> {
                 })
                 .sum::<f64>()
                 / n;
-            if var > 1e-18 {
-                var.sqrt()
-            } else {
-                1.0
-            }
+            if var > 1e-18 { var.sqrt() } else { 1.0 }
         };
         Self {
             mlp,

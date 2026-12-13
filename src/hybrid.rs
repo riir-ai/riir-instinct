@@ -589,7 +589,7 @@ pub fn prior_fusion_pick(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::specialist::{decode_artifact, ARTIFACT_MAGIC, ARTIFACT_VERSION, VOCAB};
+    use crate::specialist::{ARTIFACT_MAGIC, ARTIFACT_VERSION, VOCAB, decode_artifact};
 
     /// Hand-build one RISP v1 artifact (the riir-train encoder's bytes;
     /// the format is the contract, the producer is over there).
@@ -888,7 +888,10 @@ mod tests {
             tau_n: 1.0e-3,
         };
         let fused = prior_fusion_pick(&fusion, &spec_scores, &[-9.0, 9.0], 0, 5);
-        assert_eq!(fused.pick, a1, "g ≡ 0 ⇒ the fused ordering is the A1 ordering, even against a dominant nb margin for the other option");
+        assert_eq!(
+            fused.pick, a1,
+            "g ≡ 0 ⇒ the fused ordering is the A1 ordering, even against a dominant nb margin for the other option"
+        );
     }
 
     /// H1 scores the class each POSITION denotes (the per-case bridge),
@@ -983,8 +986,10 @@ mod tests {
         let v1 = 0.3f64;
         let v2 = 0.2f64 * (-4.0f64).exp();
         assert_eq!(f.pick, 0);
-        assert!(f.pick == 0 && (f.conf - v0 / (v0 + v1 + v2)).abs() < 1e-6,
-            "the masked option's margin is exactly 0 and its prior weight counts in the denominator");
+        assert!(
+            f.pick == 0 && (f.conf - v0 / (v0 + v1 + v2)).abs() < 1e-6,
+            "the masked option's margin is exactly 0 and its prior weight counts in the denominator"
+        );
         // (b) never a rival: a real 1000 in slot 1 flips the pick to 1
         // (m0 = 9−1000); the NaN in the same slot must not.
         let rival = prior_fusion_pick(&fusion, &spec, &[9.0, 1000.0, 5.0], 99, 1);

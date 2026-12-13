@@ -64,8 +64,8 @@ use riir_reflex::harness::suites::QKind;
 
 use crate::arsenal::ArsenalManifest;
 use crate::arsenal_ops::{
-    check_epoch_tag, hoard_check, hoard_gate_armed, EpochApply, EpochTag, LaneSlot, LaneState,
-    SwapRefusal,
+    EpochApply, EpochTag, LaneSlot, LaneState, SwapRefusal, check_epoch_tag, hoard_check,
+    hoard_gate_armed,
 };
 use crate::receipt::{decision_blake3, fingerprint, input_blake3};
 use crate::server::AnySuiteServer;
@@ -2323,15 +2323,19 @@ fn swap_edge(stream: &mut TcpStream, srv: &Arc<SrvState>, body: &[u8], cors: Opt
                     })
                 });
                 match verdict {
-                    Some(Some(v)) if v.decision == katgpt_core::adoption_gate::AdoptionDecision::Keep => (
-                        true,
-                        true,
-                        "keep".to_string(),
-                        format!(
-                            "retained {:.3} repeated {:.3} challenger score {:.4} vs the incumbent window",
-                            v.retained, v.repeated, v.score
-                        ),
-                    ),
+                    Some(Some(v))
+                        if v.decision == katgpt_core::adoption_gate::AdoptionDecision::Keep =>
+                    {
+                        (
+                            true,
+                            true,
+                            "keep".to_string(),
+                            format!(
+                                "retained {:.3} repeated {:.3} challenger score {:.4} vs the incumbent window",
+                                v.retained, v.repeated, v.score
+                            ),
+                        )
+                    }
                     Some(Some(v)) => (
                         false,
                         true,

@@ -57,7 +57,7 @@ use katgpt_core::gain_cost_halt::{GainCostLoopHalter, HaltDecision};
 use katgpt_core::ignition::ignition_time;
 use katgpt_core::karc::{FourierBasis, KarcForecaster};
 use katgpt_core::rating;
-use katgpt_core::risk_control_exit::{squeezed_sigmoid, DualExitPolicy, ExitVerdict};
+use katgpt_core::risk_control_exit::{DualExitPolicy, ExitVerdict, squeezed_sigmoid};
 use katgpt_core::runetrace::{
     ConditionRow, DagRow, DagStage, EntityBlock, EntityKind, RunetraceDoc, Vital,
 };
@@ -65,7 +65,7 @@ use katgpt_core::saddle_escape::FlipDetector;
 use katgpt_core::sigmoid_bounded_q;
 use katgpt_core::state_probe::{self, ProbeInput};
 use katgpt_core::traits::{DualLeoMixer, LeoHead};
-use riir_reflex::embed::{Embedder, EMBED_DIM};
+use riir_reflex::embed::{EMBED_DIM, Embedder};
 
 /// Drive-channel width — the HLA belief precedent (`BELIEF_DIM = 8`, the
 /// deployed `HlaKarcForecaster` shape).

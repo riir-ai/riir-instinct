@@ -28,16 +28,16 @@ use std::path::Path;
 use riir_reflex::embed::EMBED_DIM;
 use riir_reflex::engine::DecisionEngine;
 use riir_reflex::harness::runner::seat::{
-    build_seat_engine, eval_case_into, fit_posture, prepare_seat, CaseEvalScratch, PostureKnobs,
-    Seat,
+    CaseEvalScratch, PostureKnobs, Seat, build_seat_engine, eval_case_into, fit_posture,
+    prepare_seat,
 };
 use riir_reflex::harness::suites::{GoldAnswer, QKind, SuiteCase, SuiteQuestion};
 use riir_reflex::nb_scope::NbView;
 
 use crate::arsenal::ArsenalManifest;
 use crate::hybrid::{
-    prior_fusion_pick, A0Answer, Cascade, HybridLane, PriorFusion, SpecialistLane, MAX_TOP_K,
-    NOUL_PAIR,
+    A0Answer, Cascade, HybridLane, MAX_TOP_K, NOUL_PAIR, PriorFusion, SpecialistLane,
+    prior_fusion_pick,
 };
 use crate::specialist::decode_artifact;
 
@@ -1374,7 +1374,7 @@ pub trait LaneBackend: Send {
     /// One decision under the suite's default question template (the
     /// bag server's decide signature — the serve edge calls it identically).
     fn decide(&mut self, state: &str, options: Option<&[String]>)
-        -> Result<ServedDecision, String>;
+    -> Result<ServedDecision, String>;
     /// The multi-question contract (Issue 011): one state, ALL questions
     /// answered in one call, one [`ServedDecision`] per question in order.
     fn decide_multi(

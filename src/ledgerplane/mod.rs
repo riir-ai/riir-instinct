@@ -35,8 +35,8 @@ pub mod privacy;
 pub use attest::attestation_signing_bytes;
 pub use dto::{
     BalanceResponse, DomainCount, DrainState, DrainUsageExport, DrainUsageRow, EpochAnchor,
-    ErrorEnvelope, InfoResponse, JoinRequest, JoinResponse, LeaveRequest, LeaveResponse,
-    RankEntry, RankResponse, UsageState,
+    ErrorEnvelope, InfoResponse, JoinRequest, JoinResponse, LeaveRequest, LeaveResponse, RankEntry,
+    RankResponse, UsageState,
 };
 pub use privacy::{UUID_SHAPES_REFUSED, validate_client_uuid};
 

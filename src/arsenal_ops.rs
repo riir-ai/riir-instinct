@@ -33,7 +33,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
 
-use katgpt_core::set_admission::{certify_set, CertificateReport, SetAdmissionConfig};
+use katgpt_core::set_admission::{CertificateReport, SetAdmissionConfig, certify_set};
 
 pub use katgpt_core::set_admission::DIM;
 
@@ -576,8 +576,8 @@ impl<L> LaneSlot<L> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
 
     const CFG: SetAdmissionConfig = SetAdmissionConfig {
         alpha_align: 0.6,

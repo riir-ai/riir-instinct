@@ -485,7 +485,7 @@ impl VesselRow {
                 return Err(format!(
                     "class: unknown class {other:?} (expected \"public_release\" or \
                      \"hosted_only\")"
-                ))
+                ));
             }
         }
         // The arm + params — an unknown arm refuses here, NEVER defaulted
@@ -653,7 +653,7 @@ impl BudgetSpec {
             other => {
                 return Err(format!(
                     "budget.load: unknown load policy {other:?} (expected \"eager\" or \"lazy\")"
-                ))
+                ));
             }
         }
         if !(1..=MAX_HOSTED_PAYLOAD_MB).contains(&self.max_payload_mb) {
@@ -825,37 +825,42 @@ mod tests {
         // H2 missing tau_n.
         let m =
             manifest_with(&one_row("{ arm = \"H2\", beta = 1.0, n_min = 2.0 }")).expect("parse");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("H2 requires beta, n_min and tau_n"));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("H2 requires beta, n_min and tau_n")
+        );
         // H2 carrying top_k.
         let m = manifest_with(&one_row(
             "{ arm = \"H2\", beta = 1.0, n_min = 2.0, tau_n = 8.0, top_k = 4 }",
         ))
         .expect("parse");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("takes no top_k"));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("takes no top_k")
+        );
         // A0 carrying beta.
         let m = manifest_with(&one_row("{ arm = \"A0\", beta = 0.5 }")).expect("parse");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("takes no beta"));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("takes no beta")
+        );
         // H1 missing top_k.
         let m = manifest_with(&one_row("{ arm = \"H1\" }")).expect("parse");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("H1 requires top_k"));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("H1 requires top_k")
+        );
         // H1 out of range.
         let m = manifest_with(&one_row("{ arm = \"H1\", top_k = 64 }")).expect("parse");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("outside 1..="));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("outside 1..=")
+        );
     }
 
     #[test]
@@ -897,10 +902,11 @@ mod tests {
             &one_row("{ arm = \"A0\" }").replace("class = \"hosted_only\"", "class = \"sealed\""),
         )
         .expect("parse");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("unknown class"));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("unknown class")
+        );
     }
 
     #[test]
@@ -909,18 +915,20 @@ mod tests {
             &one_row("{ arm = \"A0\" }").replace("load = \"eager\"", "load = \"whenever\""),
         )
         .expect("parse");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("budget.load"));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("budget.load")
+        );
         let m = manifest_with(
             &one_row("{ arm = \"A0\" }").replace("max_payload_mb = 16", "max_payload_mb = 64"),
         )
         .expect("parse");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("budget.max_payload_mb"));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("budget.max_payload_mb")
+        );
     }
 
     #[test]
@@ -931,15 +939,17 @@ mod tests {
             one_row("{ arm = \"A1\" }")
         );
         let m = manifest_with(&text).expect("parse");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("duplicate row"));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("duplicate row")
+        );
         let m = manifest_with("").expect("empty parses");
-        assert!(m
-            .validate(&ValidateCtx::raw(Path::new("/nonexistent")))
-            .unwrap_err()
-            .contains("no [[vessel]] rows"));
+        assert!(
+            m.validate(&ValidateCtx::raw(Path::new("/nonexistent")))
+                .unwrap_err()
+                .contains("no [[vessel]] rows")
+        );
     }
 
     #[test]

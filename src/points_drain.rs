@@ -65,9 +65,9 @@ use std::collections::{BTreeSet, HashMap};
 use std::io::{Read, Write};
 use std::net::{IpAddr, TcpStream};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crate::ledgerplane;
@@ -1154,10 +1154,12 @@ pub fn ensure_exporter() {
     if STARTED.set(()).is_ok() {
         let _ = std::thread::Builder::new()
             .name("points-drain-export".into())
-            .spawn(|| loop {
-                std::thread::sleep(Duration::from_secs(60));
-                if let Some(meter) = METER.get() {
-                    meter.export_cycle();
+            .spawn(|| {
+                loop {
+                    std::thread::sleep(Duration::from_secs(60));
+                    if let Some(meter) = METER.get() {
+                        meter.export_cycle();
+                    }
                 }
             });
     }

@@ -61,7 +61,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::instinct_specialist::{
-    argmax_lowest_tie, bag_into, read_train_envelope, stratified_holdout, Specialist, SuiteRow,
+    Specialist, SuiteRow, argmax_lowest_tie, bag_into, read_train_envelope, stratified_holdout,
 };
 
 // ── the parse laws ──────────────────────────────────────────────────────
@@ -231,11 +231,7 @@ fn gold_idx_of(kind: TypedKind, keys: &[String], g: &Value) -> Option<usize> {
         TypedKind::Score => {
             let label = value_as_i64(g.get("label")?)?;
             let idx = usize::try_from(label).ok()?;
-            if idx >= keys.len() {
-                None
-            } else {
-                Some(idx)
-            }
+            if idx >= keys.len() { None } else { Some(idx) }
         }
     }
 }

@@ -484,13 +484,15 @@ mod tests {
         let mut p = probe();
         p.presented_keys = vec!["alpha".into()]; // 1 presented vs 2 labels → no identity rule
         p.items[0].gold_key = "gamma".into();
-        assert!(compare_pair(
-            &p,
-            side(&live, BagConvention::Count, "l", "d"),
-            side(&reference, BagConvention::Count, "r", "d2"),
-            "fx"
-        )
-        .is_err());
+        assert!(
+            compare_pair(
+                &p,
+                side(&live, BagConvention::Count, "l", "d"),
+                side(&reference, BagConvention::Count, "r", "d2"),
+                "fx"
+            )
+            .is_err()
+        );
     }
 
     #[test]

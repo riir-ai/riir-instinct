@@ -42,17 +42,17 @@
 //! option) order, so the fit is bit-deterministic for a fixed seed list.
 //! The weights' BLAKE3 digest is the model identity.
 
-use crate::tetris_cont::{champion_eval, rollouts_for, select_top_k, ContConfig, ContSample};
+use crate::tetris_cont::{ContConfig, ContSample, champion_eval, rollouts_for, select_top_k};
 use crate::tetris_lane::{
-    start_board, GameStats, Regime, TeacherBlend, TeacherState, CHAMPION_ID, TEACHER_PROBE_SALT,
-    TEACHER_RNG_SALT,
+    CHAMPION_ID, GameStats, Regime, TEACHER_PROBE_SALT, TEACHER_RNG_SALT, TeacherBlend,
+    TeacherState, start_board,
 };
 use katgpt_core::chance_puct::{ChancePuct, ChancePuctConfig, RootStat};
-use katgpt_core::karc::{ridge_solve_direct_f64, ChebyshevBasis, KarcBasis};
-use katgpt_tetris::lookahead::{apply, Bag, LINES_SCORE};
+use katgpt_core::karc::{ChebyshevBasis, KarcBasis, ridge_solve_direct_f64};
+use katgpt_tetris::lookahead::{Bag, LINES_SCORE, apply};
 use katgpt_tetris::rulebook::{Genome, Leaf, Mode};
 use katgpt_tetris::sim::{
-    landing_options_with, outcome_features, Board, DropRule, OutcomeFeatures, Piece, Placement,
+    Board, DropRule, OutcomeFeatures, Piece, Placement, landing_options_with, outcome_features,
 };
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
@@ -143,11 +143,7 @@ pub fn raw_opt(
     let deep_well: usize = (0..10)
         .map(|c| {
             let d = well_depth(&heights, c);
-            if d > 2 {
-                (d - 2) * (d - 2)
-            } else {
-                0
-            }
+            if d > 2 { (d - 2) * (d - 2) } else { 0 }
         })
         .sum();
     let nine_one = well_depth(&heights, 9).min(4);
@@ -1072,7 +1068,9 @@ pub fn play_lane(
 
 /// The lane's constant context line (records quote it).
 pub fn lane_context() -> String {
-    format!("champion {CHAMPION_ID} · KARC chebyshev-{CHEB_M} basis-ridge (Plan 308, no delay ring) · design dim {DESIGN_DIM}")
+    format!(
+        "champion {CHAMPION_ID} · KARC chebyshev-{CHEB_M} basis-ridge (Plan 308, no delay ring) · design dim {DESIGN_DIM}"
+    )
 }
 
 /// Threaded collection over a seed list: threads take seeds off a shared
@@ -1089,18 +1087,20 @@ pub fn collect_over_seeds<T: Send>(
         std::sync::Mutex::new(Vec::with_capacity(seeds.len()));
     std::thread::scope(|s| {
         for _ in 0..threads.max(1) {
-            s.spawn(|| loop {
-                let k = next_seed.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                if k >= seeds.len() {
-                    break;
+            s.spawn(|| {
+                loop {
+                    let k = next_seed.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    if k >= seeds.len() {
+                        break;
+                    }
+                    let seed = seeds[k];
+                    let mut sink: Vec<T> = Vec::new();
+                    let stats = play(seed, &mut sink);
+                    results
+                        .lock()
+                        .expect("results lock")
+                        .push((seed, stats, sink));
                 }
-                let seed = seeds[k];
-                let mut sink: Vec<T> = Vec::new();
-                let stats = play(seed, &mut sink);
-                results
-                    .lock()
-                    .expect("results lock")
-                    .push((seed, stats, sink));
             });
         }
     });

@@ -41,10 +41,10 @@
 //! Readers of v1 refuse a v2 file by magic, and [`decode_tetcrit2`]
 //! refuses a v1 file by magic, loudly.
 
-use crate::tetris_critic::{feat, RawOpt, Sample};
-use katgpt_tetris::lookahead::{apply, Bag};
+use crate::tetris_critic::{RawOpt, Sample, feat};
+use katgpt_tetris::lookahead::{Bag, apply};
 use katgpt_tetris::rulebook::{Genome, Leaf, Mode};
-use katgpt_tetris::sim::{landing_options_with, Board, DropRule};
+use katgpt_tetris::sim::{Board, DropRule, landing_options_with};
 
 /// `TETCRIT2` magic.
 pub const MAGIC_V2: &[u8; 8] = b"TETCRIT2";
@@ -372,7 +372,7 @@ pub fn decode_tetcrit2(bytes: &[u8]) -> Result<Tetcrit2, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tetris_lane::{start_board, Regime};
+    use crate::tetris_lane::{Regime, start_board};
 
     fn genome() -> Genome {
         Genome::champion_hybrid()
@@ -489,13 +489,14 @@ mod tests {
                 (x.sample.raw.piece, x.sample.raw.mode),
                 (y.sample.raw.piece, y.sample.raw.mode)
             );
-            assert!(x
-                .sample
-                .raw
-                .num
-                .iter()
-                .zip(&y.sample.raw.num)
-                .all(|(a, b)| a.to_bits() == b.to_bits()));
+            assert!(
+                x.sample
+                    .raw
+                    .num
+                    .iter()
+                    .zip(&y.sample.raw.num)
+                    .all(|(a, b)| a.to_bits() == b.to_bits())
+            );
         }
         // The v1 sample record is embedded verbatim.
         let mut v1 = Vec::new();
@@ -508,21 +509,27 @@ mod tests {
 
         let mut v1file = buf.clone();
         v1file[..8].copy_from_slice(MAGIC_V1);
-        assert!(decode_tetcrit2(&v1file)
-            .unwrap_err()
-            .contains("refuses a TETCRIT1"));
-        assert!(decode_tetcrit2(&buf[..buf.len() - 1])
-            .unwrap_err()
-            .contains("truncated"));
+        assert!(
+            decode_tetcrit2(&v1file)
+                .unwrap_err()
+                .contains("refuses a TETCRIT1")
+        );
+        assert!(
+            decode_tetcrit2(&buf[..buf.len() - 1])
+                .unwrap_err()
+                .contains("truncated")
+        );
         let mut trailing = buf.clone();
         trailing.push(0);
         assert!(decode_tetcrit2(&trailing).unwrap_err().contains("trailing"));
         let mut bad_lines = buf.clone();
         let last = bad_lines.len() - 1;
         bad_lines[last] = 5;
-        assert!(decode_tetcrit2(&bad_lines)
-            .unwrap_err()
-            .contains("lines value"));
+        assert!(
+            decode_tetcrit2(&bad_lines)
+                .unwrap_err()
+                .contains("lines value")
+        );
     }
 
     #[test]

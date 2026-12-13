@@ -73,12 +73,12 @@
 //! only by the searcher's sampling, whose trajectory is a pure function of
 //! the (deterministic) blended scores.
 
-use crate::tetris_critic::{raw_opt, Sample, TrainedMlp};
-use crate::tetris_lane::{start_board, GameStats, Regime, TeacherMove, TEACHER_RNG_SALT};
+use crate::tetris_critic::{Sample, TrainedMlp, raw_opt};
+use crate::tetris_lane::{GameStats, Regime, TEACHER_RNG_SALT, TeacherMove, start_board};
 use katgpt_core::chance_puct::{ChanceGame, ChancePuct, ChancePuctConfig, RootStat};
-use katgpt_tetris::lookahead::{apply, Bag, LINES_SCORE};
+use katgpt_tetris::lookahead::{Bag, LINES_SCORE, apply};
 use katgpt_tetris::rulebook::{Genome, Leaf, Mode};
-use katgpt_tetris::sim::{landing_options_with, Board, DropRule, Piece, Placement};
+use katgpt_tetris::sim::{Board, DropRule, Piece, Placement, landing_options_with};
 use std::time::Instant;
 
 /// The champion evaluator + the trained critic + the blend weight, shared by
@@ -431,9 +431,9 @@ mod tests {
         buf.extend_from_slice(&1u32.to_le_bytes());
         buf.extend_from_slice(&1u32.to_le_bytes()); // tanh hidden
         zero_f64s(&mut buf, 33); // scale lo
-                                 // scale hi must differ from lo or every feature clips to the same
-                                 // half of the [-1,1] range — zeros/ones keep the forward trivial but
-                                 // VALID, which is all this fixture needs.
+        // scale hi must differ from lo or every feature clips to the same
+        // half of the [-1,1] range — zeros/ones keep the forward trivial but
+        // VALID, which is all this fixture needs.
         for _ in 0..33 {
             buf.extend_from_slice(&1.0f64.to_le_bytes());
         }
