@@ -1,6 +1,6 @@
 # Plan 001 — the Reflex · instinct lane, riir-clippy flow end to end
 
-**Status:** IN PROGRESS — P1 ✓; P2 ✓ (576 closed, winners exported);
+**Status:** DEFERRED-COMPLETE — P1 ✓; P2 ✓ (576 closed, winners exported);
 P3a-E0 ✓ (reflex Bench 053); **P3a T2–T5 ✓ 2026-09-27** (Bench 001 v2;
 **superseded same day by Bench 002, the aligned Bench-052-protocol
 read: ag_news promotes H2(0.25,2,2) 0.8975, emotion/sst5 promote A1
@@ -19,6 +19,8 @@ position-vs-index defect (label-space picks compared against
 presented-option gold; `select_arm`'s candidate index re-indexed through
 `rank0_sorted`), not a model defect — the artifact reads 0.76 on the seat's
 own rows and massive now registers a hybrid arm.
+
+*(Status prefix fixed 2026-12-14, zed-7a4dcbaf@amo 1087th housekeeping sweep — the "IN PROGRESS" prefix was stale: every phase row is ✓/done and the one non-✓ row P6 is `[-]` DEFER (T4 = riir-train 577, blocked on accumulated rows). This plan's lane is complete as filed; the deferred flywheel leg lives on train 577.)*
 
 Design of record: `../riir-ai/.proposals/047_riir_instinct_hybrid_decision_engine.md`.
 Trainer: `../riir-train/.issues/576_arena_specialists_for_riir_instinct.md`.
