@@ -441,15 +441,7 @@ fn arena_main() {
     } else {
         only_suites
             .iter()
-            .map(|s| {
-                SUITES
-                    .iter()
-                    .find(|x| **x == s.as_str())
-                    .copied()
-                    .unwrap_or_else(|| {
-                        die(&format!("unknown suite {s} — the arena seats {SUITES:?}"))
-                    })
-            })
+            .map(|s| arena_suite(s).unwrap_or_else(|error| die(&error)))
             .collect()
     };
 
@@ -528,6 +520,19 @@ fn write_box_state(out_dir: &Path, start: &riir_reflex::harness::box_state::BoxS
     )
     .expect("write box state");
     eprintln!("box state (structured): {}", path.display());
+}
+
+// Validate before loading data, even when the identity check is skipped.
+// A suite without a modelless baseline cannot enter a fusion comparison.
+fn arena_suite(name: &str) -> Result<&'static str, String> {
+    if let Some((_, false)) = riir_reflex::harness::runner::suite_lanes(name) {
+        return Err(format!("{name} — A0: N/A (LLM-only suite)"));
+    }
+    SUITES
+        .iter()
+        .copied()
+        .find(|&suite| suite == name)
+        .ok_or_else(|| format!("unknown suite {name} — the arena seats {SUITES:?}"))
 }
 
 fn die(msg: &str) -> ! {
@@ -2662,4 +2667,22 @@ HOSTED-ONLY vessel wrapper is P4 (Issue 001) — disclosed, not claimed here.\n\
     let path = out_dir.join("RESULTS.md");
     std::fs::write(&path, &md).expect("write results");
     eprintln!("results: {}", path.display());
+}
+
+#[test]
+fn arena_suite_preserves_default_seats() {
+    for &name in SUITES {
+        assert_eq!(arena_suite(name), Ok(name));
+    }
+}
+
+#[test]
+fn arena_suite_distinguishes_llm_only_from_unknown() {
+    assert_eq!(
+        arena_suite("sq_command_safety").unwrap_err(),
+        "sq_command_safety — A0: N/A (LLM-only suite)"
+    );
+    assert!(arena_suite("sq_typo")
+        .unwrap_err()
+        .starts_with("unknown suite"));
 }
