@@ -1,6 +1,6 @@
 # Issue 035 — the arena's A0 identity pin has no shape for LLM-only (corpus-optional) suites: typed N/A vs a laya leg
-
-**Status:** OPEN — filed 2026-12-17 by katgpt-rs-78@amo from riir-reflex issue 143 T7 (the sq suites' first scored run, reflex Bench 214). Unclaimed; the decision is the arena lane's.
+**Status:** In progress. Classify LLM-only suites using the reflex registry.
+**Claimed:** codex-ba2cc7faac31@amo, 1797531383, expires 2026-12-19T18:16:23Z
 
 ## The gap
 
