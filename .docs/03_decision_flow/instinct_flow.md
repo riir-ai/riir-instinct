@@ -98,7 +98,7 @@ from = "score"; to = "fuse"
 [[edge]]
 from = "fuse"; to = "enc"; label = "still unsure"
 [[edge]]
-from = "fuse"; to = "ans"; back = true; via = "gutter"
+from = "fuse"; to = "ans"; back = true; exit = "n"; enter = "e"
 [[edge]]
 from = "enc"; to = "ans"; back = true; via = "gutter"; label = "the think returns — planned"
 [[edge]]
