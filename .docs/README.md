@@ -11,10 +11,10 @@ index per folder.
 
 ## Arena suite eligibility
 
-For an explicit , the arena checks the Reflex registry before loading data.
-A suite with  has no A0 baseline for fusion. The arena reports
- and exits with status 1, even with .
+For an explicit `--suite`, the arena checks the Reflex registry before loading data.
+A suite with `modelless_lane: false` has no A0 baseline for fusion. The arena reports
+`A0: N/A (LLM-only suite)` and exits with status 1, even with `--skip-pin-a0`.
 Misspelled names still produce the unknown-suite error.
 
-Issue 035 landed in . Job  passed both selection tests,
+Issue 035 landed in `b48deb1bae`. Job `a0627221` passed both selection tests,
 Clippy with warnings denied and CLI checks for all eight SQ suites.
