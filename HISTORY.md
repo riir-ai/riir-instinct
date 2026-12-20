@@ -49,7 +49,7 @@ The pplx → d3 → jeva E0063 lineage (3rd occurrence live 1.5 h before a clipp
 The last self-authored synthetic suite left the serving board: `code_fixtures` was generated from reflex's own fn spans (n=32
 questions / 16 cases, gold programmatic, seat-marked `synthetic`) — the same class the six Issue-004 families were retired …
 
-## 2026-10-09 — Plan 010 LANDED: the Runetrace scene-loop composition (seal-remake Proposal 005 Phase 4, first lane — katgpt-rs Research 613 executed)
+## 2026-10-09 — Plan 010 LANDED: the Runetrace scene-loop composition (downstream game Proposal 005 Phase 4, first lane — katgpt-rs Research 613 executed)
 
 `ffdc9a8` — the modelless scene-agent loop over shipped GOAT primitives, all consumed, none re-implemented (the substrate audit
 table is the plan's §T0): scene in as a deterministic `RunetraceDoc`, judgment out on `decision_wire` with first-class …

@@ -1,4 +1,4 @@
-//! The Runetrace scene-loop composition (Plan 010 — seal-remake Proposal 005
+//! The Runetrace scene-loop composition (Plan 010 — downstream game Proposal 005
 //! Phase 4, Research 613 executed): a MODELLESS scene-agent loop over
 //! shipped katgpt-core GOAT primitives.
 //!

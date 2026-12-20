@@ -56,7 +56,7 @@ pub mod points_drain;
 /// BLAKE3 halves + the manifest fingerprint, ONE home for the serve
 /// binary's receipt surfaces.
 pub mod receipt;
-/// The Runetrace scene-loop composition (Plan 010 — seal-remake Proposal
+/// The Runetrace scene-loop composition (Plan 010 — downstream game Proposal
 /// 005 Phase 4, Research 613): the MODELLESS scene-agent loop over shipped
 /// katgpt-core GOAT primitives — RunetraceDoc in, decision_wire out with
 /// first-class abstention, the loop's own reasoning rendered back as a
